@@ -164,4 +164,4 @@ it inside a product. No attribution required.
 
 ---
 
-Maintained by [Zion Labs](https://zionlabs.io) · [verifyfirst.dev](https://verifyfirst.dev)
+Maintained by [Intrica](https://intrica.ai/) · [verifyfirst.dev](https://verifyfirst.dev)

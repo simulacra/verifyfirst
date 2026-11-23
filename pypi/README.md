@@ -70,4 +70,4 @@ Every entry in the registry is a failure that genuinely occurs, marked
 `observed` (diagnosed first-hand) or `documented` (primary source cited and the
 check reproduced). None are hypothetical.
 
-CC0-1.0 — public domain. Maintained by [Zion Labs](https://zionlabs.io).
+CC0-1.0 — public domain. Maintained by [Intrica](https://intrica.ai/).

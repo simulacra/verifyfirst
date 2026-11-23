@@ -13,7 +13,7 @@ keywords = [
     "mcp", "model-context-protocol", "ai-agents", "llm", "verification",
     "debugging", "observability", "agent-tools",
 ]
-authors = [{ name = "Zion Labs" }]
+authors = [{ name = "Intrica" }]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

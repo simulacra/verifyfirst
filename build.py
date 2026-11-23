@@ -280,7 +280,7 @@ def shell(title: str, desc: str, body: str, canonical: str, narrow: bool = False
     Public domain (CC0) &mdash; copy it, quote it, paste it into a system prompt.
     Pages are generated from <a href="/registry.json">registry.json</a>; there is no
     second copy to fall out of date.
-    <span class="by">Maintained by <a href="https://zionlabs.io">Zion Labs</a>
+    <span class="by">Maintained by <a href="https://intrica.ai/">Intrica</a>
       &middot; <a href="{REPO}">source</a></span>
   </footer>
 </main>
@@ -737,7 +737,7 @@ conclusion. Prefer resolved values over authored ones.</pre>
         f'  <link href="{BASE}/"/>\n'
         f'  <id>tag:verifyfirst.dev,2026:registry</id>\n'
         f'  <updated>{feed_updated}</updated>\n'
-        f'  <author><name>Zion Labs</name><uri>https://zionlabs.io</uri></author>\n'
+        f'  <author><name>Intrica</name><uri>https://intrica.ai/</uri></author>\n'
         f'  <rights>CC0-1.0</rights>\n'
         + "\n".join(items) + "\n</feed>\n", encoding="utf-8")
 
