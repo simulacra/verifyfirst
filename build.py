@@ -72,7 +72,7 @@ CSS = """
 :root{
   --ground:#141319; --panel:#1a1922; --raise:#201f2a;
   --rule:#2c2a38; --rule-soft:#232230;
-  --ink:#e9e7f0; --dim:#8f8ba1; --faint:#615d73;
+  --ink:#e9e7f0; --dim:#b0acc1; --faint:#8a869c;  /* both clear WCAG AA on every surface */
   --signal:#79cdf5;   /* what you can do */
   --blind:#e4835b;    /* what cannot be seen */
   --sans:ui-sans-serif,system-ui,"Segoe UI",Inter,Helvetica,Arial,sans-serif;

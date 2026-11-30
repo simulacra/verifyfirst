@@ -59,12 +59,32 @@ SCANNER_PATHS = {
     "/login", "/signup", "/admin", "/wp-admin", "/wp-login.php", "/.env",
     "/privacy", "/terms", "/services", "/products", "/faq",
 }
+# Credential and CMS probes come in hundreds of spellings (/.env.local,
+# /api/.env, /.aws/credentials, /wp-admin/install.php?step=1). An exact-match
+# set catches almost none of them, which is how a month of secret-hunting once
+# showed up here as 73% browser traffic.
+SCANNER_MARKERS = (
+    "/.env", ".env", "/.git", "/.aws", "/.docker", "/.npmrc", "/.ssh",
+    "credentials", "/wp-", "phpinfo", ".php", "/vendor/", "/cgi-bin",
+    "/actuator", "/server-status", "/config.json", "/.ds_store",
+)
+# Our own monitors. Counted, then left out of every share, so the box polling
+# its own front page does not read as an audience.
+SELF = ["geosim-command"]
+
+
+def is_probe(uri: str) -> bool:
+    low = uri.split("?")[0].rstrip("/").lower()
+    return low in SCANNER_PATHS or any(m in low for m in SCANNER_MARKERS)
 
 
 def classify(ua: str) -> tuple[str, str]:
     """Return (bucket, label). Order matters: declared AI agents win over the
     generic tooling strings that some of them also contain."""
     low = ua.lower()
+    for token in SELF:
+        if token.lower() in low:
+            return "self", token
     for token, label in AI_AGENTS.items():
         if token.lower() in low:
             return "ai", label
@@ -133,53 +153,67 @@ def main() -> None:
 
     # A user-agent is a claim the client makes about itself, not evidence.
     # Anything spoofing a browser lands in the browser bucket, so track what
-    # each client asked for and demote the ones that only probe for pages this
-    # site has never had.
+    # each client asked for, then move the ones that probe for pages this site
+    # has never had into their own bucket before anything is counted.
+    rows = []
     per_ip_scanner = collections.Counter()
-    per_ip_total = collections.Counter()
     referrers = collections.Counter()
     via_cf = 0
+    for r in read_lines(a.days):
+        req = r.get("request", {})
+        h = req.get("headers", {})
+        ua = (h.get("User-Agent") or ["-"])[0]
+        uri = req.get("uri", "-")
+        client = real_client_ip(req)
+        if is_probe(uri):
+            per_ip_scanner[client] += 1
+        referer = (h.get("Referer") or [""])[0]
+        if referer and "verifyfirst.dev" not in referer:
+            referrers[referer.split("?")[0][:60]] += 1
+        if h.get("Cf-Ray"):
+            via_cf += 1
+        rows.append((client, *classify(ua), uri, r.get("status", 0)))
 
+    scanners = {ip for ip, n in per_ip_scanner.items() if n >= 3}
     buckets = collections.Counter()
     labels = collections.Counter()
     paths = collections.Counter()
     ai_paths = collections.Counter()
     status = collections.Counter()
-    total = 0
-
-    for r in read_lines(a.days):
-        total += 1
-        ua = (r.get("request", {}).get("headers", {}).get("User-Agent") or ["-"])[0]
-        uri = r.get("request", {}).get("uri", "-")
-        bucket, label = classify(ua)
-        client = real_client_ip(r.get("request", {}))
-        per_ip_total[client] += 1
-        if uri.rstrip("/").lower() in SCANNER_PATHS:
-            per_ip_scanner[client] += 1
-        referer = (r.get("request", {}).get("headers", {}).get("Referer") or [""])[0]
-        if referer and "verifyfirst.dev" not in referer:
-            referrers[referer.split("?")[0][:60]] += 1
-        if (r.get("request", {}).get("headers", {}).get("Cf-Ray")):
-            via_cf += 1
+    for client, bucket, label, uri, code in rows:
+        # Declared crawlers keep their bucket, but a probe path is a probe
+        # whoever asks for it, and never counts as reading.
+        if bucket == "self" or is_probe(uri) or (
+                client in scanners and bucket not in ("ai", "search")):
+            if bucket != "self":
+                bucket, label = "scanner", bucket
         buckets[bucket] += 1
         labels[(bucket, label)] += 1
+        if bucket in ("scanner", "self"):
+            continue
         paths[uri] += 1
-        status[r.get("status", 0)] += 1
+        status[code] += 1
         if bucket == "ai":
             ai_paths[uri] += 1
 
+    total = len(rows)
     if not total:
         print(f"no requests in the last {a.days} days")
         return
+    audience = total - buckets["scanner"] - buckets["self"]
 
-    print(f"verifyfirst.dev — last {a.days} days — {total:,} requests\n")
-    order = ["ai", "tooling", "search", "browser", "unknown"]
-    for b in order:
+    print(f"verifyfirst.dev — last {a.days} days — {total:,} requests, "
+          f"{audience:,} after scanners and our own monitors\n")
+    for b in ["ai", "tooling", "search", "browser", "unknown"]:
         if buckets[b]:
-            print(f"  {b:<9} {buckets[b]:>7,}  {buckets[b]/total*100:5.1f}%")
+            print(f"  {b:<9} {buckets[b]:>7,}  {buckets[b]/audience*100:5.1f}%")
+    print(f"  {'scanner':<9} {buckets['scanner']:>7,}  excluded "
+          f"({len(scanners)} clients probing for secrets and CMS paths)")
+    if buckets["self"]:
+        print(f"  {'self':<9} {buckets['self']:>7,}  excluded (our own monitors)")
 
     if a.paths:
-        print("\ntop paths")
+        print("\ntop paths (scanners and monitors excluded)")
         for u, n in paths.most_common(20):
             print(f"  {n:>6,}  {u}")
         print("\ntop paths — AI agents only")
@@ -187,26 +221,20 @@ def main() -> None:
             print(f"  {n:>6,}  {u}")
     else:
         print("\nAI agents")
-        rows = [(n, l) for (b, l), n in labels.items() if b == "ai"]
-        if not rows:
+        ai = [(n, l) for (b, l), n in labels.items() if b == "ai"]
+        if not ai:
             print("  none yet")
-        for n, l in sorted(rows, reverse=True):
+        for n, l in sorted(ai, reverse=True):
             print(f"  {n:>6,}  {l}")
         print("\nother clients")
-        rows = [(n, f"{b}/{l}") for (b, l), n in labels.items() if b != "ai"]
-        for n, l in sorted(rows, reverse=True)[:12]:
+        other = [(n, f"{b}/{l}") for (b, l), n in labels.items()
+                 if b not in ("ai", "scanner", "self")]
+        for n, l in sorted(other, reverse=True)[:12]:
             print(f"  {n:>6,}  {l}")
 
     if via_cf:
         print(f"\n  {via_cf:,} of {total:,} requests arrived through Cloudflare; "
               f"client addresses for those come from CF-Connecting-IP")
-
-    scanners = {ip for ip, n in per_ip_scanner.items() if n >= 3}
-    if scanners:
-        hits = sum(per_ip_total[ip] for ip in scanners)
-        print(f"\nprobable scanners: {len(scanners)} client(s), {hits:,} requests "
-              f"({hits/total*100:.1f}%) — they asked for pages this site has never had, "
-              f"while claiming to be browsers")
 
     if referrers:
         print("\nreferrers (real discovery)")
@@ -215,7 +243,7 @@ def main() -> None:
 
     bad = {k: v for k, v in status.items() if k >= 400}
     if bad:
-        print("\nerrors")
+        print("\nerrors (scanners and monitors excluded)")
         for k, v in sorted(bad.items()):
             print(f"  {k}: {v:,}")
 

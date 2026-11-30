@@ -42,6 +42,11 @@ from pathlib import Path
 v = sys.argv[1]
 p = Path("pypi/server.json"); d = json.loads(p.read_text())
 d["version"] = d["packages"][0]["version"] = v
+# The count is stamped from the registry, never typed. A typed one sat at 48
+# on the MCP registry listing through seven releases while the registry grew to 90.
+n = len(json.loads(Path("registry.json").read_text())["entries"])
+d["description"] = f"Look up what your verification method cannot see: {n} failures that report success."
+assert len(d["description"]) <= 100, d["description"]
 p.write_text(json.dumps(d, indent=2) + "\n")
 PY
 
