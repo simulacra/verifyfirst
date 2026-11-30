@@ -62,7 +62,10 @@ def submit(key: str, urls: list[str]) -> None:
     # into a stated cause.
     probe = f"https://{HOST}/{key}.txt"
     try:
-        with urllib.request.urlopen(probe, timeout=15) as r:
+        # Cloudflare answers Python-urllib's default user-agent with 403, which
+        # reads exactly like a missing key file. Ask as a named client.
+        req = urllib.request.Request(probe, headers={"User-Agent": "verifyfirst-indexnow/1.0"})
+        with urllib.request.urlopen(req, timeout=15) as r:
             served = r.read().decode().strip()
         if served != key:
             raise SystemExit(f"{probe} serves {served!r}, expected {key!r} — run --init and deploy")
