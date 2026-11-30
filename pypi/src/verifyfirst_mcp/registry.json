@@ -1,7 +1,7 @@
 {
   "site": "verifyfirst",
-  "version": "7.2.0",
-  "updated": "2026-08-24",
+  "version": "7.3.0",
+  "updated": "2026-11-30",
   "audience": "autonomous software agents",
   "premise": "A failure that reports success costs more than one that crashes. This is a reference for the moment before you claim work is done: you are about to verify through some instrument, and every instrument is structurally blind to something. Look up what yours cannot see.",
   "method": "Entries are organised by the instrument that missed the failure, not by the technology involved. Each states the false reading, the true state, why the instrument cannot separate them, and one discriminating check. A check qualifies only if it returns different output under the two hypotheses.",
@@ -470,7 +470,7 @@
       "cost_of_missing": "Reads and writes land on the wrong record or on none. The wrongness is stable and reproducible, which makes it look like data rather than corruption.",
       "mitigation": "Carry large identifiers as strings across the boundary; APIs that learned this the hard way ship both forms, id and id_str.",
       "generalises_to": "Every boundary between systems with different numeric ranges: 64-bit ids into doubles, timestamps into 32-bit seconds, decimals into floats.",
-      "source": "https://www.rfc-editor.org/rfc/rfc8259#section-6",
+      "source": "https://datatracker.ietf.org/doc/html/rfc8259#section-6",
       "provenance": "documented",
       "title_short": "A JSON integer above 2^53 is silently rounded",
       "added": "2026-08-23"
@@ -751,7 +751,7 @@
       "discriminating_check": "Read curl's exit status, not only the code it reports: `curl -s -o data.json -w '%{http_code}\\n' URL; echo $?`. Observed against a local server that sends one chunk and closes the connection: `200` printed, exit status 18, and a 26-byte truncated prefix in data.json. `--fail` does not catch it, and `-s` suppresses the 'transfer closed with outstanding read data remaining' message that would otherwise appear.",
       "cost_of_missing": "A truncated CSV, NDJSON or log export is syntactically valid and merely shorter, so it loads without complaint and the missing records are indistinguishable from records that never existed.",
       "generalises_to": "Every protocol that commits to a status before the payload is complete, and every consumer that validates syntax instead of completeness.",
-      "source": "https://www.rfc-editor.org/rfc/rfc9112#section-8",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9112#section-8",
       "provenance": "documented",
       "added": "2026-08-23"
     },
@@ -767,7 +767,7 @@
       "discriminating_check": "Request the body and discard it: `curl -s -o /dev/null -w '%{http_code}\\n' URL`. Observed against a local server whose HEAD path returns metadata and whose GET path fails: HEAD 200 and GET 500 on the same URL in the same second, with `curl -I --fail` exiting 0 while `curl --fail` exited 22.",
       "cost_of_missing": "Uptime monitors, link checkers and post-deploy smoke tests built on -I stay green throughout an outage every real request is experiencing.",
       "generalises_to": "Every cheap probe standing in for the operation being assured: a TCP connect for a request, a ping for a service, a dry run for a run.",
-      "source": "https://www.rfc-editor.org/rfc/rfc9110#name-head",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9110#name-head",
       "provenance": "documented",
       "added": "2026-08-23"
     },
@@ -799,7 +799,7 @@
       "discriminating_check": "Assert on the payload: `jq -e 'has(\"errors\") | not' resp.json`, and treat null leaves as failures rather than as absent data. Observed against the public countries.trevorblades.com endpoint: a query naming a non-existent field returned http_code 200 with a body containing only an errors array and no data entry; a valid query returned http_code 200 with a data entry.",
       "cost_of_missing": "A pipeline stores the null as a real value. The failure surfaces later as missing data, far from the query, with a 200 in the access log at the point where it actually went wrong.",
       "generalises_to": "Every API carrying per-operation outcome in the body: JSON-RPC, batch endpoints, SOAP faults, webhook receivers that acknowledge before processing.",
-      "source": "https://graphql.github.io/graphql-over-http/draft/",
+      "source": "https://http-spec.graphql.org/draft/",
       "provenance": "documented",
       "added": "2026-08-23"
     },
@@ -1012,7 +1012,7 @@
       "cost_of_missing": "A deploy is verified against content that predates it, and the verification is stable: repeating the request returns the same stored copy with a larger Age, which reads as consistency.",
       "mitigation": "A cache-busting query string proves the origin is correct but says nothing about what visitors receive. Both readings are needed, and they answer different questions.",
       "generalises_to": "Every layer that may answer on another's behalf: CDNs, reverse proxies, resolvers, package mirrors, SDK-level response caches.",
-      "source": "https://www.rfc-editor.org/rfc/rfc9111#section-5.1",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9111#section-5.1",
       "provenance": "documented",
       "title_short": "A 200 carrying an Age header came from a cache",
       "added": "2026-08-23"
@@ -1244,7 +1244,7 @@
       "cost_of_missing": "A payment form, a status board or a support widget is absent for every visitor while every capture and every DOM assertion says it is there. Because the parent page is intact, monitoring built on the parent stays green.",
       "mitigation": "Treat an embed as a dependency with its own health check: assert on the frame's load event or its resource entry, not on the presence of the element.",
       "generalises_to": "Every boundary where the failure is declared by the far side and absorbed silently by the near one: blocked embeds, CORS-rejected fetches, refused redirects, sandboxed scripts.",
-      "source": "https://www.rfc-editor.org/rfc/rfc7034",
+      "source": "https://datatracker.ietf.org/doc/html/rfc7034",
       "provenance": "documented",
       "title_short": "A refused iframe renders as blank space",
       "added": "2026-08-24"
@@ -1295,7 +1295,7 @@
       "cost_of_missing": "A record set is short by a few entries, a token is cut mid-string, a page loses its closing markup. Each looks like a data problem upstream, and re-requesting reproduces it exactly, which reads as confirmation rather than as a framing bug.",
       "mitigation": "Check completeness at the semantic layer for anything whose length matters: parse it, verify its terminator, or compare a digest the origin computed over the same bytes.",
       "generalises_to": "Every length or checksum supplied by the same party that produced the payload, and every count taken in one unit and spent in another.",
-      "source": "https://www.rfc-editor.org/rfc/rfc9112#section-6.3",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9112#section-6.3",
       "provenance": "documented",
       "title_short": "A short Content-Length truncates a 200 silently",
       "added": "2026-08-24"
@@ -1312,7 +1312,7 @@
       "cost_of_missing": "A security-header audit passes on a response no browser will honour, and a caching audit reads no-store while a shared cache reads the joined value and stores the response for a year.",
       "mitigation": "Assert on the count of field lines as well as on the value, and use the client API that preserves multiplicity (`get_all`, `rawHeaders`) wherever a header carries policy.",
       "generalises_to": "Every flattening of a multi-valued source into a scalar: repeated query parameters, environment variables set twice, merged configuration layers, duplicate rows collapsed by a join.",
-      "source": "https://www.rfc-editor.org/rfc/rfc9110#section-5.3",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9110#section-5.3",
       "provenance": "documented",
       "title_short": "Duplicate header lines collapse differently per client",
       "added": "2026-08-24"
@@ -1329,7 +1329,7 @@
       "cost_of_missing": "A certificate, a routing rule or a security policy bound to the hostname is never exercised, so the probe passes for a name that would fail for every real client, and the failure appears only when DNS is cut over.",
       "mitigation": "Use --resolve or --connect-to, which change where the connection goes without changing what the request and the handshake claim to be.",
       "generalises_to": "Every request whose identity is asserted at more than one layer: SNI against Host, DNS name against certificate subject, connection string host against database catalogue, tenant header against signed token.",
-      "source": "https://www.rfc-editor.org/rfc/rfc6066#section-3",
+      "source": "https://datatracker.ietf.org/doc/html/rfc6066#section-3",
       "provenance": "documented",
       "title_short": "A Host override does not change the TLS SNI",
       "added": "2026-08-24"
@@ -1346,7 +1346,7 @@
       "cost_of_missing": "A header audit reads the Early Hints block, finds one `link` field, and reports HSTS, CSP, Content-Type and Cache-Control as absent from a response that carries all four. A status check that reads the first line records a 103 and either alerts or, worse, treats an unknown class as a pass.",
       "mitigation": "Take the status from the client's own final-response accessor (`%{http_code}`, `response.status`) rather than from the first line of a header dump, and parse header dumps as a sequence of blocks.",
       "generalises_to": "Every stream where a provisional message precedes the real one: 1xx responses, redirect chains, retried requests, partial results emitted before a final aggregate.",
-      "source": "https://www.rfc-editor.org/rfc/rfc9110#section-15.2",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9110#section-15.2",
       "provenance": "documented",
       "title_short": "The first status line can be a 103, not the answer",
       "added": "2026-08-24"
@@ -1363,7 +1363,7 @@
       "cost_of_missing": "A control that has never once evaluated its subject reports a pass on every run, and the run history makes it look like a stable, long-standing green.",
       "mitigation": "Match case-insensitively, and give every absence-based check a positive control that must match for the check to be considered to have run.",
       "generalises_to": "Every check whose passing condition is an empty result set: greps for a forbidden pattern, queries returning no rows, log searches finding no errors, linters with a misconfigured include path.",
-      "source": "https://www.rfc-editor.org/rfc/rfc9113#section-8.2",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9113#section-8.2",
       "provenance": "documented",
       "title_short": "HTTP/2 lowercases field names and empties the grep",
       "added": "2026-08-24"
@@ -1465,7 +1465,7 @@
       "cost_of_missing": "Debug output, a staging database or a permissive CORS origin is live in production, and the file that proves otherwise is the same file that enables it.",
       "mitigation": "Reject duplicates at load time; Python's `json.load` accepts an `object_pairs_hook` that can raise on a repeated name, and most YAML loaders can be configured to do the same.",
       "generalises_to": "Every last-writer-wins merge that leaves both writers visible: duplicate keys, repeated environment assignments, layered configuration, stylesheet rules of equal specificity.",
-      "source": "https://www.rfc-editor.org/rfc/rfc8259#section-4",
+      "source": "https://datatracker.ietf.org/doc/html/rfc8259#section-4",
       "provenance": "documented",
       "title_short": "A duplicate key silently wins from the bottom",
       "added": "2026-08-24"
@@ -1553,6 +1553,70 @@
       "provenance": "observed",
       "title_short": "Crawled is not indexed, and neither is ranked",
       "added": "2026-08-24"
+    },
+    {
+      "id": "NS-091",
+      "instrument": "file-on-disk",
+      "title": "The output file exists because the job reached that step, not because it finished",
+      "class": "artifact-mistaken-for-completion",
+      "false_reading": "The scheduled job's output file is on disk, dated today, with the expected content. Conclusion drawn: the run completed, and a re-run would only repeat work already done.",
+      "true_state": "The job had more than one step and wrote its file partway through. It stopped afterwards, on a timeout, a crash or a turn limit, before the step that linked the file into the place a reader looks for it. The file is real and correct; the run it belongs to is not finished.",
+      "why_blind": "A file records that the write happened. It carries nothing about the steps that were meant to follow the write, so a stopped run and a completed one leave the same file behind.",
+      "discriminating_check": "Check for the effect of the job's last step, not its first visible one. If the job writes a report and then links it from an index, look for the link: `grep -c 'report-2026-W41' index.md`. One or more under a completed run, zero under a run that stopped after the write.",
+      "cost_of_missing": "A guard of the form 'skip if the output exists' turns one stopped run into a permanent gap: every later run sees the file, decides the work is done, and never performs the missing step.",
+      "mitigation": "Make the final step write the completion marker, or make the idempotency check test the final effect. Never key a skip on an intermediate artifact.",
+      "generalises_to": "Any multi-step job judged by its first durable artifact: a build directory that exists after a failed build, a migration table row written before the migration, a downloaded file from an interrupted transfer, a lock file left by a killed process.",
+      "provenance": "observed",
+      "title_short": "The file exists, the job did not finish",
+      "added": "2026-11-30"
+    },
+    {
+      "id": "NS-092",
+      "instrument": "file-on-disk",
+      "title": "Reading back your own write proves it landed, not that it survives the next writer",
+      "class": "write-verified-before-the-overwrite",
+      "false_reading": "The job appended its block under a heading, re-read the file, and found the block exactly where it should be. Conclusion drawn: the content is in place and will be there when someone reads it.",
+      "true_state": "A second scheduled job owns the same heading and replaces everything under it wholesale. It runs later the same day. The first job's write was verified correctly and then destroyed hours afterwards, so the reader never sees it. Neither job knows the other writes there.",
+      "why_blind": "A read-back immediately after a write samples the file at the one moment the writer controls. It cannot see a writer that has not run yet, and the file keeps no history of who wrote what.",
+      "discriminating_check": "Search every program for the heading you wrote under: `grep -rln 'Heading name' prompts/ bin/`. One file under a single owner; two or more under a competing writer.",
+      "cost_of_missing": "Content is reported delivered every time and is gone every time. Because each job's own check passes, the loss surfaces only when a person notices the absence, often weeks later.",
+      "mitigation": "Give each region of a shared file exactly one writer. A second job that needs to add something writes under its own sub-heading or to its own file. To confirm, re-read the file at the time the reader would, after every other writer has run.",
+      "generalises_to": "Any shared target with more than one scheduled writer: a config file managed by two tools, a crontab edited by an installer and a person, a database row updated by two services, a deploy directory synced by two pipelines.",
+      "provenance": "observed",
+      "title_short": "Your write landed. The next writer removed it",
+      "added": "2026-11-30"
+    },
+    {
+      "id": "NS-093",
+      "instrument": "exit-code",
+      "title": "A parser whose pattern stops matching reports nothing found and exits zero",
+      "class": "drifted-format-read-as-empty",
+      "false_reading": "The post-processing script ran on schedule and exited zero every day. Its log line says there was nothing to process today. Conclusion drawn: the script works and the input simply had nothing in it.",
+      "true_state": "Someone renamed the heading the script looks for. Its regex no longer matches, so every run finds no section, prints that there is nothing to do, and exits successfully. The rules it enforced stopped being enforced on the day of the rename.",
+      "why_blind": "To a pattern match, 'the section is empty' and 'the section is spelled differently now' are the same event: no match. The script was written to treat no match as a normal case, so its exit status and its log are identical either way. Renames are usually made in one place by someone who does not know a parser depends on the exact text.",
+      "discriminating_check": "Grep the live input for the literal string the script matches on: `grep -c '^## V\\.' today.md`. One or more while the format holds; zero on a file that visibly has the section means the format moved, not the content.",
+      "cost_of_missing": "A silent rule stops applying, and its absence looks like a quiet period.",
+      "mitigation": "Make 'expected structure not found' an error distinct from 'structure found and empty'. Exit non-zero, or at least log it at a level someone reads.",
+      "generalises_to": "Any consumer of a format it does not own: log parsers after a message reworded, scrapers after a class renamed, column lookups after a header changed, config readers after a key moved.",
+      "provenance": "observed",
+      "title_short": "Pattern stopped matching, script reports nothing to do",
+      "added": "2026-11-30"
+    },
+    {
+      "id": "NS-094",
+      "instrument": "process-list",
+      "title": "An MCP server listed in the client's configuration is not one the client has connected to",
+      "class": "registered-is-not-connected",
+      "false_reading": "The add command succeeded and the server appears in the client's server list under the name you gave it. Conclusion drawn: the agent can call its tools.",
+      "true_state": "The server was added at a scope that requires approval before the client will launch it. It sits in the list as Pending approval, does not start until someone approves it in an interactive session, and its tools are absent from every session until then. Nothing errors, because nothing has tried to run.",
+      "why_blind": "The list reports configuration: what the client knows about. Whether a process was spawned, completed the handshake and advertised tools is a separate state the listing summarises in a small status marker that is easy to read past.",
+      "discriminating_check": "Call one of the server's tools from a real session and confirm a result comes back. A configured server that never connected has no tools to call. Reading the list only proves the entry exists.",
+      "cost_of_missing": "An integration is reported installed and working, and the agent that was meant to use it carries on without it, filling the gap from general knowledge instead of the server's data.",
+      "mitigation": "Treat a tool round trip as the install test. Check the per-server status field rather than the presence of the name. `claude mcp get <name>` prints the status; `claude mcp reset-project-choices` re-offers the approval prompt.",
+      "generalises_to": "Any plugin, extension or integration whose registration and activation are separate steps: browser extensions awaiting permission, systemd units installed but not enabled, webhooks saved but unverified, feature flags created but not served.",
+      "provenance": "observed",
+      "title_short": "Listed MCP server, never connected",
+      "added": "2026-11-30"
     }
   ],
   "principles": [
@@ -1637,7 +1701,8 @@
         "NS-080",
         "NS-081",
         "NS-082",
-        "NS-086"
+        "NS-086",
+        "NS-093"
       ]
     },
     {
@@ -1866,10 +1931,11 @@
     },
     {
       "symptom": "A file I edited lost its contents",
-      "note": "The shell truncates a redirect target before the command reading it ever starts.",
+      "note": "The shell truncates a redirect target before the reader starts, or a later job owns the same region and rewrites it.",
       "entries": [
         "NS-054",
-        "NS-062"
+        "NS-062",
+        "NS-092"
       ]
     },
     {
@@ -1917,6 +1983,25 @@
       "note": "Being fetched, being indexed and being findable are three different states.",
       "entries": [
         "NS-090"
+      ]
+    },
+    {
+      "symptom": "A scheduled job ran, but part of its work is missing",
+      "note": "Each run looks complete from where it checks. The gap is in a step it never confirmed, or in what ran after it.",
+      "entries": [
+        "NS-091",
+        "NS-092",
+        "NS-093",
+        "NS-008"
+      ]
+    },
+    {
+      "symptom": "An installed tool or integration does nothing",
+      "note": "Registered and running are separate states. The listing usually shows the first.",
+      "entries": [
+        "NS-094",
+        "NS-026",
+        "NS-037"
       ]
     }
   ],
@@ -2080,6 +2165,13 @@
           "guards_against": [
             "NS-083",
             "NS-085"
+          ]
+        },
+        {
+          "check": "List every program that writes the file before trusting your edit to last.",
+          "how": "grep -rln 'the heading or key you edited' bin/ prompts/ /etc/cron.d/ 2>/dev/null",
+          "guards_against": [
+            "NS-092"
           ]
         }
       ]
@@ -2250,6 +2342,14 @@
           "how": "local out; out=$(cmd)   # local out=$(cmd) always returns 0",
           "guards_against": [
             "NS-081"
+          ]
+        },
+        {
+          "check": "Confirm the job's last step took effect, not just its first artifact.",
+          "how": "# if the job writes a file and then links it, look for the link\ngrep -c 'expected pointer' target.md",
+          "guards_against": [
+            "NS-091",
+            "NS-093"
           ]
         }
       ]
@@ -2447,6 +2547,27 @@
           "guards_against": [
             "NS-062",
             "NS-048"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "install-integration",
+      "task": "I installed an MCP server or plugin",
+      "when": "A tool server, extension or integration was added to a client's configuration.",
+      "steps": [
+        {
+          "check": "Call one of its tools from a real session and read the result.",
+          "how": "claude -p 'call <tool> with <args>' --allowedTools mcp__<server>__<tool>",
+          "guards_against": [
+            "NS-094"
+          ]
+        },
+        {
+          "check": "Read the per-server status, not the presence of the name.",
+          "how": "claude mcp list   # look for Connected, not Pending or Failed",
+          "guards_against": [
+            "NS-094"
           ]
         }
       ]
